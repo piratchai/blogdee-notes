@@ -95,7 +95,7 @@ export default function App() {
 
   const handleCreateAndLogin = useCallback(
     (name: string, email: string) => {
-      addUser({ name, email, avatar: '⚡', role: 'Member', color: 'blue' });
+      addUser(name, email, 'Member', '⚡');
       try {
         localStorage.setItem(AUTH_SESSION_KEY, '1');
       } catch {
