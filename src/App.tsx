@@ -12,6 +12,9 @@ import { TrashModal } from './components/layout/TrashModal';
 import { TemplatesModal } from './components/layout/TemplatesModal';
 import { RowPeekModal } from './components/database/RowPeekModal';
 import { NotionAiPrompt } from './components/editor/NotionAiPrompt';
+import { LoginPage } from './components/auth/LoginPage';
+
+const AUTH_SESSION_KEY = 'blogdee_notes_auth_v1';
 
 export default function App() {
   const {
@@ -67,6 +70,50 @@ export default function App() {
 
   // Notion AI Assistant Modal State
   const [isAiOpen, setIsAiOpen] = useState(false);
+
+  // Local Workspace Login State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(AUTH_SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleLoginUser = useCallback(
+    (userId: string) => {
+      setActiveUser(userId);
+      try {
+        localStorage.setItem(AUTH_SESSION_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      setIsAuthenticated(true);
+    },
+    [setActiveUser]
+  );
+
+  const handleCreateAndLogin = useCallback(
+    (name: string, email: string) => {
+      addUser({ name, email, avatar: '⚡', role: 'Member', color: 'blue' });
+      try {
+        localStorage.setItem(AUTH_SESSION_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      setIsAuthenticated(true);
+    },
+    [addUser]
+  );
+
+  const handleLogout = useCallback(() => {
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setIsAuthenticated(false);
+  }, []);
 
   // Keyboard shortcut listener for Ctrl+K (Search) & Ctrl+J (Notion AI)
   useEffect(() => {
@@ -124,6 +171,18 @@ export default function App() {
       addDatabaseView,
     ]
   );
+
+  if (!isAuthenticated) {
+    return (
+      <LoginPage
+        users={users}
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onLoginUser={handleLoginUser}
+        onCreateAndLogin={handleCreateAndLogin}
+      />
+    );
+  }
 
   if (!activePage) {
     return (
@@ -188,6 +247,7 @@ export default function App() {
           onArchivePage={() => archivePage(activePage.id)}
           onExportJSON={exportJSON}
           onOpenAi={() => setIsAiOpen(true)}
+          onLogout={handleLogout}
         />
 
         <div className={`flex-1 w-full ${widthClass} ${textScaleClass} transition-all duration-150`}>

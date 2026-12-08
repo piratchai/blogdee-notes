@@ -1,5 +1,5 @@
 {
-  "name": "notion-clone",
+  "name": "blogdee-notes",
   "version": "1.0.0",
   "description": "Full-featured open-source Notion clone with hierarchical block-based editor, Notion AI, multi-view databases (Kanban, Table, Calendar, Gallery), and team collaboration",
   "type": "module",

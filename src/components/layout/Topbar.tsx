@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Clock,
   Sparkles,
+  LogOut,
 } from 'lucide-react';
 import { NotionPage, NotionWorkspace } from '../../types/notion';
 
@@ -29,6 +30,7 @@ interface TopbarProps {
   onExportJSON: () => void;
   onCreatePage?: () => void;
   onOpenAi?: () => void;
+  onLogout?: () => void;
 }
 
 export const Topbar: React.FC<TopbarProps> = ({
@@ -42,6 +44,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   onExportJSON,
   onCreatePage,
   onOpenAi,
+  onLogout,
 }) => {
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -288,6 +291,17 @@ export const Topbar: React.FC<TopbarProps> = ({
                 >
                   <Trash2 size={13} /> Delete page
                 </button>
+                {onLogout && (
+                  <button
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onLogout();
+                    }}
+                    className="flex items-center gap-2 w-full px-2 py-1.5 text-xs text-[var(--notion-text-muted)] hover:bg-[var(--notion-hover)] hover:text-[var(--notion-text)] rounded transition-colors"
+                  >
+                    <LogOut size={13} /> Sign out
+                  </button>
+                )}
               </div>
             )}
           </div>
